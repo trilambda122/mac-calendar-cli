@@ -158,10 +158,26 @@ final class AppController {
                 state.screen = .filter
             }
 
-        case .char("h"), .left:
+        case .left:
+            if state.activePanel == .events {
+                state.shiftDateRange(by: -state.viewMode.rangeDays)
+                state.currentEventIndex = 0
+                state.eventScrollOffset = 0
+                await refreshCurrentCalendar()
+            }
+
+        case .right:
+            if state.activePanel == .events {
+                state.shiftDateRange(by: state.viewMode.rangeDays)
+                state.currentEventIndex = 0
+                state.eventScrollOffset = 0
+                await refreshCurrentCalendar()
+            }
+
+        case .char("h"):
             if state.activePanel == .events { state.activePanel = .calendars }
 
-        case .char("l"), .right:
+        case .char("l"):
             if state.activePanel == .calendars { state.activePanel = .events }
 
         case .escape:

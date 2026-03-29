@@ -11,7 +11,7 @@ enum HotkeyBar {
                 ], width: width)
             case .events:
                 keys = compactKeys([
-                    ("j/k", "Nav"), ("[/]", "Date"), ("w", "View"),
+                    ("j/k", "Nav"), ("\u{2190}/\u{2192}", "Date"), ("w", "View"),
                     ("n", "New"), ("e", "Edit"), ("d", "Del"),
                     ("/", "Filter"), ("s", "Sort"), ("Tab", "Cal"), ("q", "Quit"),
                 ], width: width)
