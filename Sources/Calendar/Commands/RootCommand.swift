@@ -11,6 +11,7 @@ struct RootCommand: AsyncParsableCommand {
             ListCommand.self,
             ShowCommand.self,
             TodayCommand.self,
+            TomorrowCommand.self,
             AddCommand.self,
             EditCommand.self,
             DeleteCommand.self,
