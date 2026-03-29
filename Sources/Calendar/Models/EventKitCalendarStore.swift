@@ -17,19 +17,12 @@ final class EventKitCalendarStore: CalendarStoreProtocol, @unchecked Sendable {
         }
     }
 
-    // MARK: - iCloud Calendars
+    // MARK: - All Calendars
 
-    private func iCloudCalendars() throws -> [EKCalendar] {
-        let iCloudSources = store.sources.filter {
-            $0.sourceType == .calDAV && $0.title == "iCloud"
-        }
-        guard !iCloudSources.isEmpty else {
-            throw CalendarError.noICloudAccount
-        }
-
-        var calendars: [EKCalendar] = []
-        for source in iCloudSources {
-            calendars.append(contentsOf: source.calendars(for: .event))
+    private func allCalendars() throws -> [EKCalendar] {
+        let calendars = store.calendars(for: .event)
+        guard !calendars.isEmpty else {
+            throw CalendarError.noCalendarSource
         }
         return calendars.sorted {
             $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
@@ -39,7 +32,7 @@ final class EventKitCalendarStore: CalendarStoreProtocol, @unchecked Sendable {
     // MARK: - Calendar Operations
 
     func fetchCalendars() async throws -> [CalendarList] {
-        let calendars = try iCloudCalendars()
+        let calendars = try allCalendars()
         return calendars.map { cal in
             CalendarList(
                 id: cal.calendarIdentifier,
@@ -51,7 +44,7 @@ final class EventKitCalendarStore: CalendarStoreProtocol, @unchecked Sendable {
     }
 
     func fetchCalendarsWithCounts(from: Date, to: Date) async throws -> [CalendarList] {
-        let calendars = try iCloudCalendars()
+        let calendars = try allCalendars()
         return calendars.map { cal in
             let predicate = store.predicateForEvents(withStart: from, end: to, calendars: [cal])
             let events = store.events(matching: predicate)
@@ -65,12 +58,11 @@ final class EventKitCalendarStore: CalendarStoreProtocol, @unchecked Sendable {
     }
 
     func createCalendar(name: String) async throws -> CalendarList {
+        // Prefer iCloud source for new calendars, fall back to default
         guard let source = store.sources.first(where: {
-            $0.sourceType == .calDAV && $0.title == "iCloud" && !$0.calendars(for: .event).isEmpty
-        }) ?? store.sources.first(where: {
             $0.sourceType == .calDAV && $0.title == "iCloud"
-        }) else {
-            throw CalendarError.noICloudAccount
+        }) ?? store.defaultCalendarForNewEvents?.source else {
+            throw CalendarError.noCalendarSource
         }
         let calendar = EKCalendar(for: .event, eventStore: store)
         calendar.title = name
@@ -113,7 +105,7 @@ final class EventKitCalendarStore: CalendarStoreProtocol, @unchecked Sendable {
     }
 
     func fetchAllEvents(from: Date, to: Date) async throws -> [CalendarEvent] {
-        let calendars = try iCloudCalendars()
+        let calendars = try allCalendars()
         let predicate = store.predicateForEvents(withStart: from, end: to, calendars: calendars)
         let events = store.events(matching: predicate)
         return events.map { toCalendarEvent($0) }
@@ -236,7 +228,7 @@ final class EventKitCalendarStore: CalendarStoreProtocol, @unchecked Sendable {
     // MARK: - Private Helpers
 
     private func findCalendar(named name: String) throws -> EKCalendar {
-        let calendars = try iCloudCalendars()
+        let calendars = try allCalendars()
 
         // Try ID match first
         if let calendar = calendars.first(where: { $0.calendarIdentifier == name }) {

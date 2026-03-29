@@ -2,7 +2,7 @@ import Foundation
 
 public enum CalendarError: LocalizedError, Sendable {
     case permissionDenied
-    case noICloudAccount
+    case noCalendarSource
     case calendarNotFound(String)
     case eventNotFound(String)
     case ambiguousMatch(String, [String])
@@ -15,8 +15,8 @@ public enum CalendarError: LocalizedError, Sendable {
         switch self {
         case .permissionDenied:
             return "Calendar access denied. Enable in System Settings > Privacy & Security > Calendars."
-        case .noICloudAccount:
-            return "No iCloud account found. Please sign in to iCloud in System Settings."
+        case .noCalendarSource:
+            return "No calendar source found. Please sign in to iCloud or add a calendar account in System Settings."
         case .calendarNotFound(let name):
             return "No calendar named '\(name)' found in iCloud."
         case .eventNotFound(let name):
@@ -37,7 +37,7 @@ public enum CalendarError: LocalizedError, Sendable {
     public var errorCode: String {
         switch self {
         case .permissionDenied: return "permission_denied"
-        case .noICloudAccount: return "no_icloud_account"
+        case .noCalendarSource: return "no_calendar_source"
         case .calendarNotFound: return "calendar_not_found"
         case .eventNotFound: return "event_not_found"
         case .ambiguousMatch: return "ambiguous_match"
