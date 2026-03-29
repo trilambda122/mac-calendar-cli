@@ -62,12 +62,17 @@ enum EventPanel {
         // Build day-grouped lines
         let dayLines = buildDayGroupedLines(events: events, state: state, width: width)
 
-        let maxScroll = max(0, dayLines.count - availableRows)
-        let scrollOffset = min(state.eventScrollOffset, maxScroll)
+        let scrollOffset = min(state.eventScrollOffset, max(0, dayLines.count - 1))
 
+        // Determine overflow indicators and content rows iteratively
+        // (top/bottom indicators steal rows, so we recalculate)
         let showTopOverflow = scrollOffset > 0
-        let showBottomOverflow = scrollOffset + availableRows < dayLines.count
-        let contentRows = availableRows - (showTopOverflow ? 1 : 0) - (showBottomOverflow ? 1 : 0)
+        let topIndicatorRows = showTopOverflow ? 1 : 0
+        let remainingAfterTop = availableRows - topIndicatorRows
+        let visibleFromScroll = dayLines.count - scrollOffset
+        let showBottomOverflow = visibleFromScroll > remainingAfterTop
+        let bottomIndicatorRows = showBottomOverflow ? 1 : 0
+        let contentRows = remainingAfterTop - bottomIndicatorRows
 
         if showTopOverflow {
             lines.append(Theme.padRight(" \(Theme.dim)\u{25B2} \(scrollOffset) more\(Theme.reset)", width: width))

@@ -397,10 +397,13 @@ final class AppController {
             events: state.filteredEvents
         )
 
+        // Account for overflow indicators stealing rows
+        let effectiveVisible = available - 2 // worst case: both top and bottom indicators
+
         if lineIndex < state.eventScrollOffset {
             state.eventScrollOffset = max(0, lineIndex - 1) // show day header above
-        } else if lineIndex >= state.eventScrollOffset + available {
-            state.eventScrollOffset = lineIndex - available + 1
+        } else if lineIndex >= state.eventScrollOffset + effectiveVisible {
+            state.eventScrollOffset = lineIndex - effectiveVisible + 1
         }
     }
 
