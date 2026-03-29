@@ -94,6 +94,31 @@ enum EventPanel {
         return lines
     }
 
+    /// Compute the line index in the day-grouped view for a given flat event index.
+    static func lineIndexForEvent(eventIndex: Int, events: [CalendarEvent]) -> Int {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: events) { event in
+            calendar.startOfDay(for: event.startDate)
+        }
+        let sortedDays = grouped.keys.sorted()
+
+        var lineIndex = 0
+        var globalEventIndex = 0
+
+        for day in sortedDays {
+            lineIndex += 1 // day header
+            let dayEvents = grouped[day]!.sorted { $0.startDate < $1.startDate }
+            for _ in dayEvents {
+                if globalEventIndex == eventIndex {
+                    return lineIndex
+                }
+                lineIndex += 1
+                globalEventIndex += 1
+            }
+        }
+        return lineIndex
+    }
+
     // MARK: - Day Grouping
 
     struct DayLine {

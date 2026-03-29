@@ -388,10 +388,19 @@ final class AppController {
     private func adjustEventScroll() {
         let layout = Layout(width: state.terminalWidth, height: state.terminalHeight)
         let visibleRows = layout.contentHeight - 3 // header + separator + date range bar
-        if state.currentEventIndex < state.eventScrollOffset {
-            state.eventScrollOffset = state.currentEventIndex
-        } else if state.currentEventIndex >= state.eventScrollOffset + visibleRows {
-            state.eventScrollOffset = state.currentEventIndex - visibleRows + 1
+        let filterRows = state.isFiltering ? 1 : 0
+        let available = visibleRows - filterRows
+
+        // Use line-based scrolling to account for day header rows
+        let lineIndex = EventPanel.lineIndexForEvent(
+            eventIndex: state.currentEventIndex,
+            events: state.filteredEvents
+        )
+
+        if lineIndex < state.eventScrollOffset {
+            state.eventScrollOffset = max(0, lineIndex - 1) // show day header above
+        } else if lineIndex >= state.eventScrollOffset + available {
+            state.eventScrollOffset = lineIndex - available + 1
         }
     }
 
