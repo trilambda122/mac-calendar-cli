@@ -24,9 +24,7 @@ struct RootCommand: AsyncParsableCommand {
     )
 
     mutating func run() async throws {
-        // Default action: launch TUI
-        // TODO: Implement TUI in Phase 3
-        print("Calendar TUI - coming soon. Use a subcommand for now.")
-        print("Run 'calcli --help' to see available commands.")
+        let controller = AppController()
+        try await controller.run()
     }
 }
